@@ -2,6 +2,17 @@
 
 All notable changes to Nick Prefix Remover are documented in this file.
 
+## 2.0.3 - 2026-12-19
+
+### Changed
+
+- Bumped the addon version to `2.0.3`.
+- Refreshed the standalone configuration window with a wider layout, clearer page navigation, and flat, state-aware buttons in place of the older panel-button style.
+- Added dedicated, screen-clamped drag areas to the configuration and first-launch notice windows; both can now be repositioned by dragging their title area.
+- Changed the first-launch notice behavior: **Not now** closes the notice without disabling filtering, and the notice returns each time the game launches until the acknowledgement is accepted.
+- Kept the Blizzard Settings canvas and native checkbox templates for compatibility with Classic Era, TBC Classic Anniversary, and WoW Forever.
+- Updated the in-game page label from `README` to `Guide` and documented the refreshed controls and movable windows.
+
 ## 2.0.2 - 2026-12-19
 
 ### Added

@@ -17,9 +17,9 @@ The formats are commonly used by addons such as **Name2Chat** and **Incognito**.
 1. Install the `NickPrefixRemover` folder in your WoW `Interface/AddOns` folder.
 2. Restart the game or type `/reload`.
 3. Open the addon with `/npr config` and choose the chat channels you want it to check.
-4. On first launch, read the notice, tick **I understand and accept this limitation**, then select **Continue** to enable filtering.
+4. On first launch, read the notice. Filtering works according to your selected settings whether or not you accept it.
 
-If you choose **Not now**, filtering stays inactive and the notice appears again the next time you launch the game. Your settings and acknowledgement are saved account-wide.
+Choose **Continue** after ticking **I understand and accept this limitation** to save your acknowledgement account-wide and stop seeing the notice. **Not now** closes the notice for the current session; it does not disable filtering, and the notice appears again each time you launch the game until you accept.
 
 ## Recognised formats
 
@@ -51,7 +51,7 @@ Filtering can be enabled or disabled separately for Guild, Officer, Party, Raid,
 
 ## Settings and commands
 
-Open the standalone window with `/npr config`, or open the Blizzard settings page with `/npr options` (also `/npr settings`). In WoW Forever, the addon is also available from the minimap addon menu. Settings apply immediately, and each checkbox has a tooltip explaining what it controls.
+Open the standalone window with `/npr config`, or open the Blizzard settings page with `/npr options` (also `/npr settings`). The standalone configuration and first-launch notice windows can be moved by dragging their title area. In WoW Forever, the addon is also available from the minimap addon menu. Settings apply immediately, and each checkbox has a tooltip explaining what it controls.
 
 | Command | What it does |
 | --- | --- |

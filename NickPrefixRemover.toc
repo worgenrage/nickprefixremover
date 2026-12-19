@@ -2,7 +2,7 @@
 ## Title: Nick Prefix Remover
 ## Notes: Hides nickname prefixes added to chat messages by other addons.
 ## Author: Christian Hamar
-## Version: 2.0.2
+## Version: 2.0.3
 ## SavedVariables: NickPrefixRemoverDB
 ## LoadSavedVariablesFirst: 1
 ## IconTexture: Interface\AddOns\NickPrefixRemover\NickPrefixRemover-Icon

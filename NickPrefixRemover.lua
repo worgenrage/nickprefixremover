@@ -192,7 +192,7 @@ end
 
 local function ChatFilter(self, event, msg, author, ...)
     local db = NickPrefixRemoverDB
-    if not db or not db.enabled or not db.disclaimerAccepted then
+    if not db or not db.enabled then
         return
     end
 

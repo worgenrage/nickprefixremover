@@ -20,7 +20,7 @@ The `.toc` file controls Lua file load order. `NickPrefixRemover.lua` must load 
 
 ## Saved variables
 
-`NickPrefixRemoverDB` is account-wide. Always validate its type and the type of individual settings before use, because SavedVariables can persist across addon upgrades or be manually edited. Chat filtering must remain inactive until `disclaimerAccepted` is true; declining the first-launch notice must not save acceptance.
+`NickPrefixRemoverDB` is account-wide. Always validate its type and the type of individual settings before use, because SavedVariables can persist across addon upgrades or be manually edited. The first-launch notice is informational: filtering follows the user's settings regardless of `disclaimerAccepted`. Declining the notice must not save acceptance.
 
 ## Chat-filter rules
 
@@ -40,5 +40,6 @@ Before release:
 3. Test `/reload`, `/npr status`, and `/npr config`.
 4. Test a `(name): message` prefix in enabled guild chat, then toggle the channel off and confirm it remains visible.
 5. Test the standalone window and `Options -> AddOns -> Nick Prefix Remover` on each supported client.
-6. Confirm every checkbox tooltip appears on hover and the in-game guide can be scrolled to its final section in both configuration views.
-7. With no saved acknowledgement, confirm the first-launch notice appears and chat messages remain unchanged until acceptance; confirm **Not now** does not save acceptance and the notice appears again after `/reload`.
+6. Confirm every checkbox tooltip appears on hover, the in-game guide can be scrolled to its final section in both configuration views, and the standalone window can be dragged without moving off-screen.
+7. With no saved acknowledgement, confirm the first-launch notice appears while configured prefix filtering remains active; confirm **Not now** does not save acceptance, closes the notice only for the current session, and the notice appears again after `/reload`.
+8. Confirm the first-launch notice can be dragged by its title area and that all controls remain usable at the supported Classic Era, TBC Classic Anniversary, and Forever clients.

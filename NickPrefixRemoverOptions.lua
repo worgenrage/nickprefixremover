@@ -26,11 +26,119 @@ local function CreateValue(parent, text, x, y, width, font)
 end
 
 local function CreateButton(parent, text, width, height, onClick)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(width, height)
-    button:SetText(text)
     button:SetScript("OnClick", onClick)
+
+    local background = button:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints(button)
+    button.background = background
+
+    local label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    label:SetPoint("CENTER", button, "CENTER")
+    label:SetText(text)
+    button.label = label
+
+    local function UpdateAppearance(self, hovered)
+        if not self:IsEnabled() then
+            background:SetColorTexture(0.10, 0.11, 0.13, 0.75)
+            label:SetTextColor(0.5, 0.5, 0.5)
+        elseif hovered then
+            background:SetColorTexture(0.30, 0.25, 0.12, 1)
+            label:SetTextColor(1, 0.9, 0.65)
+        else
+            background:SetColorTexture(0.16, 0.18, 0.21, 1)
+            label:SetTextColor(0.95, 0.95, 0.95)
+        end
+    end
+
+    button.SetVisualEnabled = function(self, enabled)
+        self:SetEnabled(enabled)
+        UpdateAppearance(self, false)
+    end
+    button:SetScript("OnEnter", function(self)
+        UpdateAppearance(self, true)
+    end)
+    button:SetScript("OnLeave", function(self)
+        UpdateAppearance(self, false)
+    end)
+    button:SetScript("OnMouseDown", function(self)
+        if self:IsEnabled() then
+            background:SetColorTexture(0.38, 0.31, 0.14, 1)
+        end
+    end)
+    button:SetScript("OnMouseUp", function(self)
+        UpdateAppearance(self, self:IsMouseOver())
+    end)
+    UpdateAppearance(button, false)
+
     return button
+end
+
+local function CreateTab(parent, text, width, height, onClick)
+    local tab = CreateFrame("Button", nil, parent)
+    tab:SetSize(width, height)
+    tab:SetScript("OnClick", onClick)
+
+    local background = tab:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints(tab)
+
+    local label = tab:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetPoint("CENTER", tab, "CENTER")
+    label:SetText(text)
+
+    local indicator = tab:CreateTexture(nil, "ARTWORK")
+    indicator:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", 8, 0)
+    indicator:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -8, 0)
+    indicator:SetHeight(2)
+
+    tab.SetSelected = function(self, selected)
+        if selected then
+            background:SetColorTexture(0.12, 0.14, 0.17, 1)
+            label:SetTextColor(1, 0.82, 0)
+            indicator:SetColorTexture(1, 0.72, 0.12, 1)
+            indicator:Show()
+        else
+            background:SetColorTexture(0, 0, 0, 0)
+            label:SetTextColor(0.82, 0.85, 0.9)
+            indicator:Hide()
+        end
+        self.selected = selected
+    end
+
+    tab:SetScript("OnEnter", function(self)
+        if not self.selected then
+            label:SetTextColor(1, 1, 1)
+        end
+    end)
+    tab:SetScript("OnLeave", function(self)
+        if not self.selected then
+            label:SetTextColor(0.82, 0.85, 0.9)
+        end
+    end)
+    tab:SetSelected(false)
+
+    return tab
+end
+
+local function MakeMovable(frame)
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+
+    local dragHandle = CreateFrame("Frame", nil, frame)
+    dragHandle:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -2)
+    dragHandle:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -36, -2)
+    dragHandle:SetHeight(32)
+    dragHandle:EnableMouse(true)
+    dragHandle:RegisterForDrag("LeftButton")
+    dragHandle:SetScript("OnDragStart", function()
+        frame:StartMoving()
+    end)
+    dragHandle:SetScript("OnDragStop", function()
+        frame:StopMovingOrSizing()
+    end)
+
+    return dragHandle
 end
 
 local function RefreshAll()
@@ -102,6 +210,11 @@ local function BuildTabbedContent(parent, tabY, pageY, contentWidth)
         local page = CreateFrame("Frame", nil, parent)
         page:SetPoint("TOPLEFT", 0, pageY)
         page:SetPoint("BOTTOMRIGHT", 0, 0)
+
+        local background = page:CreateTexture(nil, "BACKGROUND")
+        background:SetAllPoints(page)
+        background:SetColorTexture(0.035, 0.045, 0.06, 0.42)
+
         return page
     end
 
@@ -114,17 +227,7 @@ local function BuildTabbedContent(parent, tabY, pageY, contentWidth)
         end
 
         for tabName, tab in pairs(tabs) do
-            local selected = tabName == name
-            tab:SetEnabled(not selected)
-
-            local text = tab:GetFontString()
-            if text then
-                if selected then
-                    text:SetTextColor(1.0, 0.82, 0.0)
-                else
-                    text:SetTextColor(1.0, 1.0, 1.0)
-                end
-            end
+            tab:SetSelected(tabName == name)
         end
 
         if name == "readme" and readmeScroll then
@@ -132,22 +235,16 @@ local function BuildTabbedContent(parent, tabY, pageY, contentWidth)
         end
     end
 
-    local optionsTab = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    optionsTab:SetText("Options")
-    optionsTab:SetSize(112, 22)
-    optionsTab:SetPoint("TOPLEFT", parent, "TOPLEFT", 16, tabY)
-    optionsTab:SetScript("OnClick", function()
+    local optionsTab = CreateTab(parent, "Options", 126, 30, function()
         ShowPage("options")
     end)
+    optionsTab:SetPoint("TOPLEFT", parent, "TOPLEFT", 16, tabY)
     tabs.options = optionsTab
 
-    local readmeTab = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    readmeTab:SetText("README")
-    readmeTab:SetSize(112, 22)
-    readmeTab:SetPoint("LEFT", optionsTab, "RIGHT", 6, 0)
-    readmeTab:SetScript("OnClick", function()
+    local readmeTab = CreateTab(parent, "Guide", 126, 30, function()
         ShowPage("readme")
     end)
+    readmeTab:SetPoint("LEFT", optionsTab, "RIGHT", 6, 0)
     tabs.readme = readmeTab
 
     local optionWidth = contentWidth - 32
@@ -324,7 +421,7 @@ local settingsSubtitle = settingsPanel:CreateFontString(nil, "ARTWORK", "GameFon
 settingsSubtitle:SetPoint("TOPLEFT", settingsTitle, "BOTTOMLEFT", 0, -8)
 settingsSubtitle:SetText("Remove nickname prefixes from incoming chat messages.")
 
-BuildTabbedContent(settingsPanel, -76, -106, 560)
+BuildTabbedContent(settingsPanel, -76, -116, 560)
 settingsPanel:SetScript("OnShow", RefreshAll)
 settingsPanel.OnRefresh = RefreshAll
 
@@ -368,7 +465,7 @@ disclaimerText:SetText([[Nick Prefix Remover scans incoming chat messages for ni
 
 Detection uses text patterns and can make mistakes. It may treat part of an ordinary message as a nickname prefix and hide text that was not added by another addon. You could therefore miss part or all of a message.
 
-The addon author accepts no responsibility for messages missed, changed, or hidden by this addon. If you do not accept this limitation, choose "Not now"; prefix filtering will remain inactive.]])
+The addon author accepts no responsibility for messages missed, changed, or hidden by this addon. Choosing "Not now" closes this notice for now, but prefix filtering continues according to your settings. This notice will appear again every time you launch the game until you accept this limitation.]])
 
 local disclaimerCheck = CreateFrame("CheckButton", nil, disclaimerDialog, "UICheckButtonTemplate")
 disclaimerCheck:SetSize(26, 26)
@@ -376,12 +473,7 @@ disclaimerCheck:SetPoint("BOTTOMLEFT", disclaimerDialog, "BOTTOMLEFT", 20, 54)
 disclaimerCheck.Text:SetText("I understand and accept this limitation.")
 disclaimerCheck.Text:SetFontObject(GameFontHighlight)
 
-local continueButton = CreateFrame("Button", nil, disclaimerDialog, "UIPanelButtonTemplate")
-continueButton:SetSize(110, 24)
-continueButton:SetPoint("BOTTOMRIGHT", disclaimerDialog, "BOTTOMRIGHT", -20, 16)
-continueButton:SetText("Continue")
-continueButton:Disable()
-continueButton:SetScript("OnClick", function()
+local continueButton = CreateButton(disclaimerDialog, "Continue", 124, 30, function()
     if not disclaimerCheck:GetChecked() then
         return
     end
@@ -389,18 +481,19 @@ continueButton:SetScript("OnClick", function()
     ADDON.GetDB().disclaimerAccepted = true
     disclaimerOverlay:Hide()
 end)
+continueButton:SetPoint("BOTTOMRIGHT", disclaimerDialog, "BOTTOMRIGHT", -20, 16)
+continueButton:SetVisualEnabled(false)
 
 disclaimerCheck:SetScript("OnClick", function(self)
-    continueButton:SetEnabled(self:GetChecked() == true)
+    continueButton:SetVisualEnabled(self:GetChecked() == true)
 end)
 
-local notNowButton = CreateFrame("Button", nil, disclaimerDialog, "UIPanelButtonTemplate")
-notNowButton:SetSize(110, 24)
-notNowButton:SetPoint("RIGHT", continueButton, "LEFT", -8, 0)
-notNowButton:SetText("Not now")
-notNowButton:SetScript("OnClick", function()
+local notNowButton = CreateButton(disclaimerDialog, "Not now", 124, 30, function()
     disclaimerOverlay:Hide()
 end)
+notNowButton:SetPoint("RIGHT", continueButton, "LEFT", -8, 0)
+
+MakeMovable(disclaimerDialog)
 
 disclaimerOverlay:Hide()
 
@@ -412,24 +505,20 @@ function ADDON.ShowDisclaimer()
 end
 
 local dialog = CreateFrame("Frame", "NickPrefixRemoverDialog", UIParent, "BasicFrameTemplateWithInset")
-dialog:SetSize(480, 565)
+dialog:SetSize(620, 610)
 dialog:SetPoint("CENTER")
 dialog:SetFrameStrata("DIALOG")
 dialog:SetToplevel(true)
-dialog:SetMovable(true)
-dialog:SetClampedToScreen(true)
 dialog:EnableMouse(true)
-dialog:RegisterForDrag("LeftButton")
-dialog:SetScript("OnDragStart", dialog.StartMoving)
-dialog:SetScript("OnDragStop", dialog.StopMovingOrSizing)
 dialog:SetScript("OnShow", RefreshAll)
+MakeMovable(dialog)
 
 if dialog.TitleText then
-    dialog.TitleText:SetText(PANEL_NAME)
+    dialog.TitleText:SetText(PANEL_NAME .. "  |  Drag to move")
 end
 
 local dialogContent = dialog.Inset or dialog
-BuildTabbedContent(dialogContent, -38, -68, 410)
+BuildTabbedContent(dialogContent, -38, -68, 550)
 
 local footer = CreateFrame("Frame", nil, dialog)
 footer:SetPoint("BOTTOMLEFT", dialog, "BOTTOMLEFT", 10, 8)
@@ -442,7 +531,7 @@ footerLine:SetPoint("TOPRIGHT", 0, 0)
 footerLine:SetHeight(1)
 footerLine:SetColorTexture(0.55, 0.45, 0.20, 0.75)
 
-local closeButton = CreateButton(footer, CLOSE, 110, 22, function()
+local closeButton = CreateButton(footer, CLOSE, 124, 28, function()
     dialog:Hide()
 end)
 closeButton:SetPoint("BOTTOMRIGHT", -4, 0)
