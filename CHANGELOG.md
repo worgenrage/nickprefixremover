@@ -2,6 +2,38 @@
 
 All notable changes to Nick Prefix Remover are documented in this file.
 
+## 2.0.2 - 2026-12-19
+
+### Added
+
+- Added a first-launch notice explaining that text-pattern matching can mistake ordinary chat for an addon-added nickname prefix and hide real message content.
+- Added an **I understand and accept this limitation** checkbox with **Continue** and **Not now** actions. Continuing saves the acknowledgement account-wide; choosing **Not now** leaves filtering inactive and shows the notice again on the next launch.
+- Gated chat filtering on the saved acknowledgement, so no message is modified before the user accepts the notice.
+
+### Changed
+
+- Bumped the addon version to `2.0.2`.
+- Reorganized the README into player-focused sections covering installation, how pattern matching works, supported prefix formats and exclusions, false-positive risks, supported chat channels, settings, and slash commands.
+- Clarified that the addon matches text patterns commonly produced by addons such as Name2Chat and Incognito; it does not identify the source addon, and secret WoW Forever chat messages remain unchanged.
+- Documented the first-launch notice, account-wide acknowledgement, and the behavior when it is declined.
+
+## 2.0.1 - 2026-12-19
+
+### Added
+
+- Added hover tooltips to every checkbox in both configuration views. Tooltips explain the master enable switch, prefix-matching options, and the chat event covered by each channel setting.
+- Reorganized the options into message-handling and chat-channel sections, with channel checkboxes arranged in two columns for quicker scanning.
+- Rebuilt the in-game guide as a sectioned, scrollable page with mouse-wheel support and clear explanations of recognised formats, false-positive safeguards, leader messages, and Forever secret payloads.
+
+### Fixed
+
+- Prevented the in-game guide from extending below the configuration panel; its content now stays inside a scroll viewport and returns to the top when the guide tab is opened.
+
+### Changed
+
+- Bumped the addon version to `2.0.1`.
+- Updated the project README to describe the checkbox tooltips and scrollable in-game guide.
+
 ## 2.0.0 - 2026-12-19
 
 ### Added

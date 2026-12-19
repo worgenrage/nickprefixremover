@@ -1,126 +1,82 @@
 # Nick Prefix Remover
 
-Nick Prefix Remover is a World of Warcraft addon for Classic Era, The Burning Crusade Classic Anniversary, and WoW Forever. It removes nickname prefixes added to incoming chat messages by addons such as Name2Chat and Incognito.
-
-For example, this message:
+Keep chat tidy by hiding recognised nickname labels added at the start of messages by other addons. Works with **WoW Classic Era**, **The Burning Crusade Classic Anniversary**, and **WoW Forever**.
 
 ```text
-(krix): Hello guild!
+(Krix): Hello guild!  →  Hello guild!
 ```
 
-is displayed as:
+## What it does
+
+When enabled for a chat channel, Nick Prefix Remover checks incoming messages for a nickname-shaped label at the very beginning. If the label matches a supported format, it hides just that label and leaves the message itself and the rest of the chat information intact.
+
+The formats are commonly used by addons such as **Name2Chat** and **Incognito**. This addon does not identify which addon sent a message; it recognises text patterns. It is a chat-prefix filter, not a general-purpose message or spam filter.
+
+## Get started
+
+1. Install the `NickPrefixRemover` folder in your WoW `Interface/AddOns` folder.
+2. Restart the game or type `/reload`.
+3. Open the addon with `/npr config` and choose the chat channels you want it to check.
+4. On first launch, read the notice, tick **I understand and accept this limitation**, then select **Continue** to enable filtering.
+
+If you choose **Not now**, filtering stays inactive and the notice appears again the next time you launch the game. Your settings and acknowledgement are saved account-wide.
+
+## Recognised formats
+
+Names can be wrapped in parentheses, square brackets, braces, or angle brackets. The nickname may contain spaces, and extra spaces around it are allowed.
 
 ```text
-Hello guild!
+(Krix): Hello!
+( Krix Valami ) : Hello!
+[Krix]: Hello!
+{Krix}: Hello!
+<Krix>: Hello!
+[Krix] Hello!
+(Krix) Hello!
 ```
 
-## Supported clients
+Colon-separated formats are always checked. **Recognise prefixes without a colon** is on by default and enables examples like `[Krix] Hello!`; turn it off if you only want colon-separated matches. The message must contain actual text after the label.
 
-- World of Warcraft Classic Era (`11508`, `11509`)
-- The Burning Crusade Classic Anniversary (`20506`)
-- World of Warcraft: Forever (`16001`)
+## What stays untouched
 
-## Installation
+The addon avoids several common lookalikes, including raid markers, numbered labels, common trade tags (`WTS`, `WTB`, `WTT`, `LFM`, `LFG`, `LF`, `LFW`), links, and unusually long labels. A label with no message after it—such as `(sorry was afk)`—is not removed.
 
-1. Download or clone this repository.
-2. Copy the `NickPrefixRemover` folder into your WoW `Interface/AddOns` directory.
-3. Restart WoW or run `/reload`.
-4. Use `/npr config` to open the addon window.
+Matching is based on appearance, so it can still mistake ordinary text for a nickname. For example, with colonless matching enabled, `(something) I agree` looks like a prefix followed by a message. If a real message is changed, turn off **Recognise prefixes without a colon** or disable filtering for that channel.
 
-## Configuration
+WoW Forever may mark some chat text as secret in restricted situations. The addon cannot read or change those messages, so they remain untouched.
 
-The addon can be configured in either of these places:
+## Choose where it works
 
-- `/npr config` opens the standalone configuration window. Escape closes it.
-- `/npr options` or `Options -> AddOns -> Nick Prefix Remover` opens the Blizzard Settings entry.
-- On WoW Forever, the minimap addon menu has a Nick Prefix Remover entry that opens or closes the standalone window.
+Filtering can be enabled or disabled separately for Guild, Officer, Party, Raid, Instance / Battleground, custom channels, Say, Yell, Whisper, Battle.net Whisper, and Community chat. Party, Raid, and Instance settings also cover messages from their leaders. Only selected channels are checked; Guild chat is enabled by default and the other channel filters are off by default.
 
-Both views change the same saved settings and apply changes immediately. Slash-command changes also update an open configuration window.
+## Settings and commands
 
-**Recognise prefixes without a colon** is enabled by default. It accepts a closing bracket followed by whitespace and message text, for example `[krix] Hello!`; turn it off to recognise only colon-separated prefixes.
+Open the standalone window with `/npr config`, or open the Blizzard settings page with `/npr options` (also `/npr settings`). In WoW Forever, the addon is also available from the minimap addon menu. Settings apply immediately, and each checkbox has a tooltip explaining what it controls.
 
-## Slash commands
-
-| Command | Description |
+| Command | What it does |
 | --- | --- |
 | `/npr` or `/npr config` | Open the configuration window. |
-| `/npr options` or `/npr settings` | Open the Blizzard Settings page. |
-| `/npr on` | Enable prefix removal. |
-| `/npr off` | Disable prefix removal. |
-| `/npr status` | Show the active channels in chat. |
-| `/npr guild` | Toggle filtering in guild chat. |
-| `/npr officer` | Toggle filtering in officer chat. |
-| `/npr party` | Toggle filtering in party chat, including the party leader's messages. |
-| `/npr raid` | Toggle filtering in raid chat, including the raid leader's messages. |
-| `/npr instance` | Toggle filtering in instance and battleground chat, including the instance leader's messages. |
-| `/npr channel` | Toggle filtering in custom channels. |
-| `/npr say` | Toggle filtering in Say. |
-| `/npr yell` | Toggle filtering in Yell. |
-| `/npr whisper` | Toggle filtering in whispers. |
-| `/npr bnwhisper` | Toggle filtering in Battle.net whispers. |
-| `/npr communities` | Toggle filtering in community channels. |
+| `/npr options` or `/npr settings` | Open the Blizzard settings page. |
+| `/npr on` / `/npr off` | Turn prefix filtering on or off. |
+| `/npr status` | Show which channel filters are active. |
+| `/npr guild`, `/npr officer` | Toggle Guild or Officer chat filtering. |
+| `/npr party`, `/npr raid`, `/npr instance` | Toggle Party, Raid, or Instance / Battleground filtering. |
+| `/npr channel`, `/npr communities` | Toggle custom-channel or Community filtering. |
+| `/npr say`, `/npr yell` | Toggle Say or Yell filtering. |
+| `/npr whisper`, `/npr bnwhisper` | Toggle character or Battle.net whisper filtering. |
 
-`/nickprefix` is available as an alias for `/npr`.
+`/nickprefix` is an alternative command prefix for `/npr`.
 
-## Recognised prefixes
+## Supported games
 
-Prefixes must be at the beginning of a message and must be followed by message text. Colon-separated forms are always recognised; colonless forms are enabled by default and can be disabled in the Options window. Name2Chat writes `(Name): `; Incognito writes the name in `()`, `[]`, `{}` or `<>`. The following forms are recognised:
+- World of Warcraft Classic Era
+- The Burning Crusade Classic Anniversary
+- WoW Forever
 
-```text
-(krix): Hello!
-( krix ) : Hello!
-(Krix Valami): Hello!
-[krix]: Hello!
-{krix}: Hello!
-<krix>: Hello!
-[krix] Hello!
-(krix) Hello!
-```
+## Credits and support
 
-Whitespace around the nickname is accepted, and the nickname may contain spaces (for example WoW Forever first and last names). Incognito's class-coloured nicknames are recognised too. Colonless forms require whitespace between the closing bracket and the message.
-
-The following are not treated as nickname prefixes and stay visible:
-
-```text
-{star}: tank here        raid target markers, also (skull): or {rt8}:
-(1): first point         numbers
-[WTS]: Arcanite Bar      trade tags (WTS, WTB, WTT, LFM, LFG, LF, LFW)
-(krix):                  nothing after the colon
-(lol):D                  no space after the colon
-```
-
-Links in the brackets and labels longer than 50 bytes are not treated as nicknames either.
-
-## Important limitation
-
-The addon only removes a prefix if non-whitespace message text follows it, so a message such as `(sorry was afk)` is left unchanged. A bracketed label followed by a colon or whitespace can still resemble an ordinary message. For example:
-
-```text
-(something) I agree
-```
-
-would be displayed as:
-
-```text
-I agree
-```
-
-If that is a problem, disable **Recognise prefixes without a colon** or filtering for the affected chat channel in the Options window.
-
-WoW Forever can provide chat messages as secret values in restricted instance contexts. The addon leaves those messages unchanged because Lua cannot inspect their text.
-
-## Saved variables
-
-Settings are stored per account in `NickPrefixRemoverDB`.
-
-## Credits
-
-The prefix behaviour is designed for messages produced by addons such as [Name2Chat](https://github.com/gOOvER/Name2Chat) and Incognito.
+Prefix formats are designed to work with messages produced by addons such as [Name2Chat](https://github.com/gOOv3R/Name2Chat) and Incognito. If you enjoy Nick Prefix Remover, you can support its development with a small [€2 PayPal donation](https://www.paypal.com/paypalme/worgenrage/2EUR). Thank you!
 
 ## License
 
-This project is proprietary software. See [LICENSE.md](LICENSE.md) for the permitted use and restrictions.
-
-## Support
-
-If you enjoy this addon, you can support its development with a small [€2 PayPal donation](https://www.paypal.com/paypalme/worgenrage/2EUR). Thank you!
+This project is proprietary software. See [LICENSE.md](LICENSE.md) for permitted use and restrictions.

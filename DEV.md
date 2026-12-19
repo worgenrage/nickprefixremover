@@ -15,11 +15,12 @@ The `.toc` file controls Lua file load order. `NickPrefixRemover.lua` must load 
 
 - `NickPrefixRemover.lua` contains saved settings, chat filters, slash commands, and the private addon API.
 - `NickPrefixRemoverOptions.lua` contains the Blizzard Settings panel and standalone configuration window.
+- Use Blizzard's Settings canvas category API and `UICheckButtonTemplate` for controls shared by the supported clients; keep long in-game help inside a scroll frame.
 - The two Lua files share the private addon table passed through `...`; do not add a global API unless external addons explicitly need one.
 
 ## Saved variables
 
-`NickPrefixRemoverDB` is account-wide. Always validate its type and the type of individual settings before use, because SavedVariables can persist across addon upgrades or be manually edited.
+`NickPrefixRemoverDB` is account-wide. Always validate its type and the type of individual settings before use, because SavedVariables can persist across addon upgrades or be manually edited. Chat filtering must remain inactive until `disclaimerAccepted` is true; declining the first-launch notice must not save acceptance.
 
 ## Chat-filter rules
 
@@ -39,3 +40,5 @@ Before release:
 3. Test `/reload`, `/npr status`, and `/npr config`.
 4. Test a `(name): message` prefix in enabled guild chat, then toggle the channel off and confirm it remains visible.
 5. Test the standalone window and `Options -> AddOns -> Nick Prefix Remover` on each supported client.
+6. Confirm every checkbox tooltip appears on hover and the in-game guide can be scrolled to its final section in both configuration views.
+7. With no saved acknowledgement, confirm the first-launch notice appears and chat messages remain unchanged until acceptance; confirm **Not now** does not save acceptance and the notice appears again after `/reload`.

@@ -7,6 +7,7 @@ local API = addon.API
 
 local defaults = {
     enabled = true,
+    disclaimerAccepted = false,
     fastPrefixPrecheck = true,
     allowColonlessPrefixes = true,
     guild = true,
@@ -191,7 +192,7 @@ end
 
 local function ChatFilter(self, event, msg, author, ...)
     local db = NickPrefixRemoverDB
-    if not db or not db.enabled then
+    if not db or not db.enabled or not db.disclaimerAccepted then
         return
     end
 
@@ -353,7 +354,10 @@ frame:SetScript("OnEvent", function(self, event, loadedAddon)
         return
     end
 
-    GetDB()
+    local db = GetDB()
     ApplyFilters()
+    if not db.disclaimerAccepted and API.ShowDisclaimer then
+        API.ShowDisclaimer()
+    end
     self:UnregisterEvent("ADDON_LOADED")
 end)
