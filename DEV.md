@@ -25,6 +25,8 @@ The `.toc` file controls Lua file load order. `NickPrefixRemover.lua` must load 
 
 - Register incoming message filters with `ChatFrameUtil.AddMessageEventFilter`, falling back to `ChatFrame_AddMessageEventFilter` (Classic Era 1.15.8 has a `ChatFrameUtil` table without this function).
 - A filter must return `false, newMessage, author, ...` when changing a message so the remaining event arguments are preserved.
+- Check the guarded `issecretvalue` API before inspecting message text; Forever can mark chat payloads secret in restricted instance contexts.
+- Only remove a prefix when non-whitespace message text follows it; colonless forms require whitespace after the closing delimiter.
 - Keep the filter free of side effects: WoW can run it once for every relevant chat frame.
 - Do not remove and re-add filters when a user toggles a channel; that can change its position relative to filters installed by other chat addons.
 

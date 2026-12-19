@@ -2,6 +2,17 @@
 
 All notable changes to Nick Prefix Remover are documented in this file.
 
+## 2.0.0 - 2026-12-19
+
+### Added
+
+- Default-on, configurable recognition of nickname prefixes without a colon, with support for parentheses, square brackets, curly braces, and angle brackets.
+
+### Changed
+
+- Bumped the addon version to `2.0.0`.
+- Updated the in-game README and project documentation to explain colonless prefixes, their false-positive limitation, and secret chat payload behavior.
+
 ## 1.1.1 - 2026-11-06
 
 ### Changed

@@ -1,6 +1,6 @@
 # Nick Prefix Remover
 
-Nick Prefix Remover is a World of Warcraft Classic addon that removes nickname prefixes added to incoming chat messages by addons such as Name2Chat and Incognito.
+Nick Prefix Remover is a World of Warcraft addon for Classic Era, The Burning Crusade Classic Anniversary, and WoW Forever. It removes nickname prefixes added to incoming chat messages by addons such as Name2Chat and Incognito.
 
 For example, this message:
 
@@ -37,6 +37,8 @@ The addon can be configured in either of these places:
 
 Both views change the same saved settings and apply changes immediately. Slash-command changes also update an open configuration window.
 
+**Recognise prefixes without a colon** is enabled by default. It accepts a closing bracket followed by whitespace and message text, for example `[krix] Hello!`; turn it off to recognise only colon-separated prefixes.
+
 ## Slash commands
 
 | Command | Description |
@@ -62,7 +64,7 @@ Both views change the same saved settings and apply changes immediately. Slash-c
 
 ## Recognised prefixes
 
-The prefix must be at the beginning of a message and must be followed by a colon and a space. Name2Chat writes `(Name): `; Incognito writes the name in `()`, `[]`, `{}` or `<>`. The following forms are recognised:
+Prefixes must be at the beginning of a message and must be followed by message text. Colon-separated forms are always recognised; colonless forms are enabled by default and can be disabled in the Options window. Name2Chat writes `(Name): `; Incognito writes the name in `()`, `[]`, `{}` or `<>`. The following forms are recognised:
 
 ```text
 (krix): Hello!
@@ -71,9 +73,11 @@ The prefix must be at the beginning of a message and must be followed by a colon
 [krix]: Hello!
 {krix}: Hello!
 <krix>: Hello!
+[krix] Hello!
+(krix) Hello!
 ```
 
-Whitespace around the nickname is accepted, and the nickname may contain spaces (for example WoW Forever first and last names). Incognito's class-coloured nicknames are recognised too.
+Whitespace around the nickname is accepted, and the nickname may contain spaces (for example WoW Forever first and last names). Incognito's class-coloured nicknames are recognised too. Colonless forms require whitespace between the closing bracket and the message.
 
 The following are not treated as nickname prefixes and stay visible:
 
@@ -89,10 +93,10 @@ Links in the brackets and labels longer than 50 bytes are not treated as nicknam
 
 ## Important limitation
 
-The addon intentionally detects a bracketed label followed by a colon at the very start of a message. In rare cases, an ordinary message can look like a nickname prefix. For example:
+The addon only removes a prefix if non-whitespace message text follows it, so a message such as `(sorry was afk)` is left unchanged. A bracketed label followed by a colon or whitespace can still resemble an ordinary message. For example:
 
 ```text
-(something): I agree
+(something) I agree
 ```
 
 would be displayed as:
@@ -101,7 +105,9 @@ would be displayed as:
 I agree
 ```
 
-If that is a problem in a particular chat type, disable filtering for that channel in the Options window.
+If that is a problem, disable **Recognise prefixes without a colon** or filtering for the affected chat channel in the Options window.
+
+WoW Forever can provide chat messages as secret values in restricted instance contexts. The addon leaves those messages unchanged because Lua cannot inspect their text.
 
 ## Saved variables
 

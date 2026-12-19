@@ -8,6 +8,7 @@ local API = addon.API
 local defaults = {
     enabled = true,
     fastPrefixPrecheck = true,
+    allowColonlessPrefixes = true,
     guild = true,
     officer = false,
     party = false,
@@ -50,12 +51,20 @@ end
 -- the remaining message must not be empty.
 local NICKNAME = "([^%(%)%[%]{}<>:]+)"
 local REST = "%s*:%s+(%S.*)$"
+local REST_WITHOUT_COLON = "%s+(%S.*)$"
 
 local nicknamePatterns = {
     "^%s*%(" .. NICKNAME .. "%)" .. REST,
     "^%s*%[" .. NICKNAME .. "%]" .. REST,
     "^%s*{" .. NICKNAME .. "}" .. REST,
     "^%s*<" .. NICKNAME .. ">" .. REST,
+}
+
+local nicknamePatternsWithoutColon = {
+    "^%s*%(" .. NICKNAME .. "%)" .. REST_WITHOUT_COLON,
+    "^%s*%[" .. NICKNAME .. "%]" .. REST_WITHOUT_COLON,
+    "^%s*{" .. NICKNAME .. "}" .. REST_WITHOUT_COLON,
+    "^%s*<" .. NICKNAME .. ">" .. REST_WITHOUT_COLON,
 }
 
 local MAX_NICKNAME_BYTES = 50
@@ -72,10 +81,10 @@ local tradeTags = {
 }
 
 local nicknamePatternsByOpeningCharacter = {
-    ["("] = nicknamePatterns[1],
-    ["["] = nicknamePatterns[2],
-    ["{"] = nicknamePatterns[3],
-    ["<"] = nicknamePatterns[4],
+    ["("] = { withColon = nicknamePatterns[1], withoutColon = nicknamePatternsWithoutColon[1] },
+    ["["] = { withColon = nicknamePatterns[2], withoutColon = nicknamePatternsWithoutColon[2] },
+    ["{"] = { withColon = nicknamePatterns[3], withoutColon = nicknamePatternsWithoutColon[3] },
+    ["<"] = { withColon = nicknamePatterns[4], withoutColon = nicknamePatternsWithoutColon[4] },
 }
 
 local registered = {}
@@ -140,26 +149,40 @@ local function MatchNicknamePrefix(msg, pattern)
     return msg, false
 end
 
-local function StripNicknamePrefix(msg, useFastPrecheck)
+local function StripNicknamePrefix(msg, useFastPrecheck, allowColonlessPrefixes)
     if type(msg) ~= "string" or msg == "" then
         return msg, false
     end
 
     if useFastPrecheck then
         local openingCharacter = msg:match("^%s*(.)")
-        local pattern = nicknamePatternsByOpeningCharacter[openingCharacter]
+        local patterns = nicknamePatternsByOpeningCharacter[openingCharacter]
 
-        if not pattern then
+        if not patterns then
             return msg, false
         end
 
-        return MatchNicknamePrefix(msg, pattern)
+        local newMsg, changed = MatchNicknamePrefix(msg, patterns.withColon)
+        if changed or not allowColonlessPrefixes then
+            return newMsg, changed
+        end
+
+        return MatchNicknamePrefix(msg, patterns.withoutColon)
     end
 
     for _, pattern in ipairs(nicknamePatterns) do
         local newMsg, changed = MatchNicknamePrefix(msg, pattern)
         if changed then
             return newMsg, true
+        end
+    end
+
+    if allowColonlessPrefixes then
+        for _, pattern in ipairs(nicknamePatternsWithoutColon) do
+            local newMsg, changed = MatchNicknamePrefix(msg, pattern)
+            if changed then
+                return newMsg, true
+            end
         end
     end
 
@@ -178,11 +201,12 @@ local function ChatFilter(self, event, msg, author, ...)
     end
 
     -- WoW Forever can deliver secret chat values; they cannot be inspected.
-    if issecretvalue and issecretvalue(msg) then
+    local isSecretValue = _G.issecretvalue
+    if isSecretValue and isSecretValue(msg) then
         return
     end
 
-    local newMsg, changed = StripNicknamePrefix(msg, db.fastPrefixPrecheck)
+    local newMsg, changed = StripNicknamePrefix(msg, db.fastPrefixPrecheck, db.allowColonlessPrefixes)
     if changed then
         return false, newMsg, author, ...
     end

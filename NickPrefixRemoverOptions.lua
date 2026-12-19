@@ -112,26 +112,27 @@ local function BuildTabbedContent(parent, tabY, pageY, contentWidth)
 
     MakeCheck(pages.options, "enabled", "Enable nickname-prefix removal", -8)
     MakeCheck(pages.options, "fastPrefixPrecheck", "Use optimized prefix detection", -38)
+    MakeCheck(pages.options, "allowColonlessPrefixes", "Recognise prefixes without a colon", -68)
 
-    CreateLabel(pages.options, "Chat channels to filter", 16, -70)
+    CreateLabel(pages.options, "Chat channels to filter", 16, -100)
 
-    MakeCheck(pages.options, "guild", "Guild", -98)
-    MakeCheck(pages.options, "officer", "Officer", -128)
-    MakeCheck(pages.options, "party", "Party", -158)
-    MakeCheck(pages.options, "raid", "Raid", -188)
-    MakeCheck(pages.options, "instance", "Instance / Battleground", -218)
-    MakeCheck(pages.options, "channel", "Custom channels (CHAT_MSG_CHANNEL)", -248)
-    MakeCheck(pages.options, "say", "Say", -278)
-    MakeCheck(pages.options, "yell", "Yell", -308)
-    MakeCheck(pages.options, "whisper", "Whisper", -338)
-    MakeCheck(pages.options, "bnwhisper", "Battle.net Whisper", -368)
+    MakeCheck(pages.options, "guild", "Guild", -128)
+    MakeCheck(pages.options, "officer", "Officer", -155)
+    MakeCheck(pages.options, "party", "Party", -182)
+    MakeCheck(pages.options, "raid", "Raid", -209)
+    MakeCheck(pages.options, "instance", "Instance / Battleground", -236)
+    MakeCheck(pages.options, "channel", "Custom channels (CHAT_MSG_CHANNEL)", -263)
+    MakeCheck(pages.options, "say", "Say", -290)
+    MakeCheck(pages.options, "yell", "Yell", -317)
+    MakeCheck(pages.options, "whisper", "Whisper", -344)
+    MakeCheck(pages.options, "bnwhisper", "Battle.net Whisper", -371)
     MakeCheck(pages.options, "communities", "Community channel", -398)
 
     CreateValue(
         pages.options,
         "Changes apply immediately. Open the README tab for recognised formats and limitations.",
         16,
-        -434,
+        -464,
         contentWidth
     )
 
@@ -147,14 +148,17 @@ Recognised examples:
   [krix]: Hello!
   {krix}: Hello!
   <krix>: Hello!
+  [krix] Hello!
 
-Whitespace around a nickname is accepted, so forms such as "( krix ) : Hello!" are also removed. A space must follow the colon.
+Whitespace around a nickname is accepted, so forms such as "( krix ) : Hello!" are also removed. A space must follow the colon. Prefixes without a colon are enabled by default and require whitespace before the message, as in "[krix] Hello!". You can turn this option off if needed.
 
 Not treated as nicknames: raid target markers such as "{star}:" or "(skull):", numbers such as "(1):", trade tags such as "[WTS]:", links, and labels longer than 50 bytes. Messages from party, raid and instance leaders are filtered too.
 
 Optimized prefix detection is enabled by default. It skips full pattern matching when a message does not begin (after whitespace) with (, [, {, or <. Disabling it restores the legacy matching path; recognised formats stay the same.
 
-Important: the addon recognises a bracketed label followed by a colon at the very start of a message. This can occasionally match an ordinary player message too. For example, "(something): I agree" may be treated as a nickname prefix and become "I agree". If this is a concern, disable filtering for the affected chat channel.]])
+Important: the addon only removes a prefix when non-whitespace message text follows it; labels with no following text, such as "(sorry was afk)", are left unchanged. A bracketed label followed by a colon or whitespace can still resemble an ordinary message, so disable colonless-prefix recognition or filtering for the affected chat channel if needed.
+
+WoW Forever may mark chat payloads as secret in restricted instance contexts. Those messages cannot be inspected and are left unchanged.]])
 
     ShowPage("options")
 end
@@ -238,7 +242,7 @@ ADDON.RefreshOptions = RefreshAll
 
 -- WoW Forever addon compartment (minimap addon menu), declared in the TOC as
 -- AddonCompartmentFunc. Other clients ignore the TOC entry.
-function NickPrefixRemover_OnAddonCompartmentClick()
+_G.NickPrefixRemover_OnAddonCompartmentClick = function()
     if dialog:IsShown() then
         dialog:Hide()
     else

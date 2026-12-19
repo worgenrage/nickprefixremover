@@ -1,0 +1,6 @@
+{
+  "flavors": ["classic_era", "classic", "forever"],
+  "diagnostics": {
+    "enable": ["need-check-nil"]
+  }
+}

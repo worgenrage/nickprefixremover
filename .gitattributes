@@ -1,5 +1,6 @@
 .gitattributes export-ignore
 .github export-ignore
+.wowluarc.json export-ignore
 DEV.md export-ignore
 assets export-ignore
 assets/** export-ignore
